@@ -6,52 +6,50 @@
 <title>wishlist</title>
 <style>
   :root{
-    --ink:#1a1815; --soft:#9a958c; --faint:#c4beb2;
-    --line:#e3ded2; --line-soft:#efe9dd; --bg:#fdfbf7; --cream:#f7f2e8;
-    --card:#ffffff; --accent:#7a1f2b; --sky:#d9ecf7;
-    --shadow:0 2px 10px rgba(60,50,35,.06),0 10px 30px rgba(60,50,35,.05);
-    --shadow-hover:0 6px 16px rgba(60,50,35,.09),0 18px 42px rgba(60,50,35,.10);
+    --ink:#111111; --soft:#8a8a8a; --faint:#bdbdbd;
+    --line:#e5e5e5; --line-soft:#eeeeee; --bg:#ffffff; --cream:#ffffff;
+    --card:#ffffff; --accent:#111111; --sky:#e5e5e5;
+    --shadow:none; --shadow-hover:none;
     --sans:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic",Meiryo,system-ui,sans-serif;
     --serif:"Hiragino Mincho ProN","Hiragino Mincho","Yu Mincho","YuMincho",Georgia,serif;
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
   body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
-  .widget{max-width:1120px;margin:0 auto;padding:44px 34px 64px}
+  .widget{max-width:1120px;margin:0 auto;padding:36px 34px 56px}
 
-  .masthead{text-align:center;padding-bottom:30px;border-bottom:1px solid var(--line)}
-  .masthead .over{font-size:10px;letter-spacing:.42em;color:var(--soft);text-transform:uppercase;margin-bottom:12px}
-  h1{font-family:var(--serif);font-size:38px;font-weight:500;letter-spacing:.14em;margin:0;text-transform:lowercase}
-  .masthead .sub{font-size:11px;color:var(--soft);letter-spacing:.08em;margin-top:14px}
+  .masthead{padding-bottom:22px;border-bottom:1px solid var(--line)}
+  .masthead .over{display:none}
+  h1{font-size:26px;font-weight:600;letter-spacing:.04em;margin:0;text-transform:lowercase}
+  .masthead .sub{font-size:11px;color:var(--soft);letter-spacing:.04em;margin-top:8px}
 
   /* ---------- muse's pick ---------- */
   .pick{margin-top:34px}
   .pick-head{display:flex;align-items:baseline;gap:14px;margin-bottom:16px}
-  .pick-head .label{font-family:var(--serif);font-size:21px;letter-spacing:.1em}
+  .pick-head .label{font-size:15px;font-weight:600;letter-spacing:.04em}
   .pick-head .note{font-size:10.5px;color:var(--soft);letter-spacing:.08em}
   .pick-card{display:grid;grid-template-columns:minmax(240px,42%) 1fr;gap:0;background:var(--card);
-    border:1px solid var(--line-soft);border-radius:22px;overflow:hidden;box-shadow:var(--shadow);
-    transition:transform .35s ease,box-shadow .35s ease}
-  .pick-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover)}
+    border:1px solid var(--line);border-radius:4px;overflow:hidden;
+
+  .pick-card:hover{border-color:#cccccc}
   .pick-card + .pick-card{margin-top:20px}
   .pick-card .ph{background:var(--cream);min-height:300px;display:flex;align-items:center;justify-content:center;overflow:hidden}
   .pick-card .ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s ease}
-  .pick-card:hover .ph img{transform:scale(1.03)}
+  
   .pick-card .noimg{font-family:var(--serif);font-size:14px;color:var(--faint);padding:20px;text-align:center;line-height:1.9}
   .pick-body{padding:34px 36px;display:flex;flex-direction:column;justify-content:center}
-  .pick-body .ribbon{display:inline-block;align-self:flex-start;background:var(--accent);color:#fff;
-    font-size:9.5px;letter-spacing:.26em;text-transform:uppercase;padding:5px 12px;border-radius:999px;margin-bottom:18px}
+  .pick-body .ribbon{display:inline-block;align-self:flex-start;color:var(--soft);
+    font-size:10px;letter-spacing:.18em;text-transform:uppercase;margin-bottom:14px}
   .pick-body .brand{font-size:10.5px;letter-spacing:.32em;text-transform:uppercase;color:var(--soft)}
-  .pick-body .name{font-family:var(--serif);font-size:27px;letter-spacing:.05em;line-height:1.45;margin-top:9px}
+  .pick-body .name{font-size:21px;font-weight:600;letter-spacing:.02em;line-height:1.45;margin-top:9px}
   .pick-body .detail{font-size:11.5px;color:var(--soft);letter-spacing:.06em;margin-top:8px}
-  .pick-body .reason{font-size:13.5px;line-height:2;color:#4a463f;margin-top:18px;
-    border-left:2px solid var(--sky);padding-left:16px}
+  .pick-body .reason{font-size:13px;line-height:1.9;color:#444444;margin-top:16px}
   .pick-body .row{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:24px}
   .pick-body .price{font-size:17px;letter-spacing:.06em}
   .pick-body .price small{font-size:10px;color:var(--soft)}
-  .pick-body .stars{font-size:11px;letter-spacing:.3em;color:#b08d57}
-  .pick-body .btn{display:inline-block;border:1px solid var(--ink);border-radius:999px;
-    padding:9px 22px;font-size:11px;letter-spacing:.18em;color:var(--ink);text-decoration:none;
+  .pick-body .stars{font-size:11px;letter-spacing:.3em;color:var(--soft)}
+  .pick-body .btn{display:inline-block;border:1px solid var(--ink);border-radius:2px;
+    padding:8px 18px;font-size:11px;letter-spacing:.08em;color:var(--ink);text-decoration:none;
     transition:background .25s ease,color .25s ease}
   .pick-body .btn:hover{background:var(--ink);color:#fff}
 
@@ -63,49 +61,48 @@
   .search:focus{border-bottom-color:var(--ink)}
   .search::placeholder{color:var(--faint);letter-spacing:.06em}
   .filters{display:flex;gap:6px;flex-wrap:wrap}
-  .filters button{appearance:none;border:1px solid var(--line);background:transparent;color:var(--soft);
-    font-family:var(--sans);font-size:11px;letter-spacing:.05em;padding:5px 13px;border-radius:999px;cursor:pointer}
+  .filters button{appearance:none;border:1px solid var(--line);background:#ffffff;color:var(--soft);
+    font-family:var(--sans);font-size:11px;letter-spacing:.03em;padding:5px 12px;border-radius:2px;cursor:pointer}
   .filters button:hover{color:var(--ink)}
   .filters button.active{background:var(--ink);border-color:var(--ink);color:#fff}
   .count{font-size:10.5px;color:var(--soft);letter-spacing:.14em;text-transform:uppercase;padding:14px 0 0}
 
   /* ---------- cards ---------- */
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:26px;padding-top:22px}
-  .card{background:var(--card);border:1px solid var(--line-soft);border-radius:18px;overflow:hidden;
-    box-shadow:var(--shadow);transition:transform .35s ease,box-shadow .35s ease}
-  .card:hover{transform:translateY(-5px);box-shadow:var(--shadow-hover)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+  .card:hover{border-color:#cccccc}
   .card a{display:block;color:inherit;text-decoration:none}
   .card .ph{aspect-ratio:4/5;background:var(--cream);overflow:hidden;position:relative;
     display:flex;align-items:center;justify-content:center}
   .card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s ease}
-  .card:hover img{transform:scale(1.045)}
+  
   .card .noimg{font-family:var(--serif);font-size:13px;color:var(--faint);padding:16px;text-align:center;line-height:1.8}
-  .card .badge{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.92);
-    font-size:9.5px;letter-spacing:.22em;padding:4px 10px;border-radius:999px;color:var(--ink)}
-  .card .badge.pick-badge{background:var(--accent);color:#fff;text-transform:uppercase}
-  .card .meta{padding:18px 20px 22px;text-align:center}
+  .card .badge{position:absolute;top:10px;left:10px;background:#ffffff;border:1px solid var(--line);
+    font-size:9.5px;letter-spacing:.14em;padding:3px 8px;border-radius:2px;color:var(--soft)}
+  .card .badge.pick-badge{text-transform:uppercase}
+  .card .meta{padding:16px 18px 20px}
   .card .brand{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--soft)}
-  .card .name{font-family:var(--serif);font-size:15.5px;letter-spacing:.05em;margin-top:7px;line-height:1.5}
+  .card .name{font-size:14.5px;font-weight:600;letter-spacing:.02em;margin-top:7px;line-height:1.5}
   .card .detail{font-size:10.5px;color:var(--soft);letter-spacing:.06em;margin-top:5px}
   .card .price{font-size:12.5px;letter-spacing:.08em;margin-top:9px}
   .card .price small{font-size:10px;color:var(--soft)}
-  .card .stars{font-size:10px;letter-spacing:.3em;color:#b08d57;margin-top:7px}
+  .card .stars{font-size:10px;letter-spacing:.3em;color:var(--soft);margin-top:7px}
   .card.done{opacity:.45}
   .card.done .ph img{filter:grayscale(.6)}
 
   .empty{text-align:center;color:var(--faint);font-size:12px;line-height:2;padding:70px 0}
-  .foot{margin-top:64px;padding-top:22px;border-top:1px solid var(--line);
-    text-align:center;font-size:10px;letter-spacing:.3em;color:var(--soft);text-transform:uppercase}
+  .foot{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
+    font-size:10px;letter-spacing:.18em;color:var(--faint);text-transform:uppercase}
   @media (max-width:680px){
     .pick-card{grid-template-columns:1fr}
     .pick-card .ph{min-height:0;aspect-ratio:4/3}
     .pick-body{padding:26px 24px 30px}
-    .pick-body .name{font-size:23px}
+    .pick-body .name{font-size:19px}
   }
   @media (max-width:560px){
     .widget{padding:30px 18px 48px}
     .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 14px}
-    h1{font-size:30px}
+    h1{font-size:22px}
   }
 </style>
 </head>
