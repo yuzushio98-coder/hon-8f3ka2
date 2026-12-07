@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wishlist</title>
+<style>
+  :root{
+    --ink:#1a1815; --soft:#9a958c; --faint:#c4beb2;
+    --line:#e3ded2; --line-soft:#efe9dd; --bg:#fdfbf7; --cream:#f7f2e8;
+    --sans:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic",Meiryo,system-ui,sans-serif;
+    --serif:"Hiragino Mincho ProN","Hiragino Mincho","Yu Mincho","YuMincho",Georgia,serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+  .widget{max-width:1120px;margin:0 auto;padding:44px 34px 64px}
+
+  .masthead{text-align:center;padding-bottom:30px;border-bottom:1px solid var(--line)}
+  .masthead .over{font-size:10px;letter-spacing:.42em;color:var(--soft);text-transform:uppercase;margin-bottom:12px}
+  h1{font-family:var(--serif);font-size:38px;font-weight:500;letter-spacing:.14em;margin:0;text-transform:lowercase}
+  .masthead .sub{font-size:11px;color:var(--soft);letter-spacing:.08em;margin-top:14px}
+
+  .toolbar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
+    padding:20px 0 6px}
+  .search{appearance:none;border:none;border-bottom:1px solid var(--line);background:transparent;
+    font-family:var(--sans);font-size:12.5px;padding:7px 2px;width:230px;color:var(--ink);outline:none}
+  .search:focus{border-bottom-color:var(--ink)}
+  .search::placeholder{color:var(--faint);letter-spacing:.06em}
+  .filters{display:flex;gap:6px;flex-wrap:wrap}
+  .filters button{appearance:none;border:1px solid var(--line);background:transparent;color:var(--soft);
+    font-family:var(--sans);font-size:11px;letter-spacing:.05em;padding:5px 13px;border-radius:999px;cursor:pointer}
+  .filters button:hover{color:var(--ink)}
+  .filters button.active{background:var(--ink);border-color:var(--ink);color:#fff}
+  .count{font-size:10.5px;color:var(--soft);letter-spacing:.14em;text-transform:uppercase;padding:14px 0 0}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:52px 30px;padding-top:30px}
+  .card a{display:block;color:inherit;text-decoration:none}
+  .card .ph{aspect-ratio:3/4;background:var(--cream);overflow:hidden;position:relative;
+    display:flex;align-items:center;justify-content:center}
+  .card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s ease}
+  .card:hover img{transform:scale(1.045)}
+  .card .noimg{font-family:var(--serif);font-size:13px;color:var(--faint);padding:16px;text-align:center;line-height:1.8}
+  .card .badge{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.92);
+    font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;padding:4px 9px;color:var(--ink)}
+  .card .meta{padding-top:16px;text-align:center}
+  .card .brand{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--soft)}
+  .card .name{font-family:var(--serif);font-size:15.5px;letter-spacing:.05em;margin-top:7px;line-height:1.5}
+  .card .detail{font-size:10.5px;color:var(--soft);letter-spacing:.06em;margin-top:5px}
+  .card .price{font-size:12.5px;letter-spacing:.08em;margin-top:8px}
+  .card .price small{font-size:10px;color:var(--soft)}
+  .card .stars{font-size:10px;letter-spacing:.3em;color:#b08d57;margin-top:7px}
+  .card.done{opacity:.45}
+  .card.done .ph img{filter:grayscale(.6)}
+
+  .empty{text-align:center;color:var(--faint);font-size:12px;line-height:2;padding:70px 0}
+  .foot{margin-top:64px;padding-top:22px;border-top:1px solid var(--line);
+    text-align:center;font-size:10px;letter-spacing:.3em;color:var(--soft);text-transform:uppercase}
+  @media (max-width:560px){
+    .widget{padding:30px 18px 48px}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:38px 16px}
+    h1{font-size:30px}
+  }
+</style>
+</head>
+<body>
+<div class="widget">
+  <header class="masthead">
+    <div class="over">wish list</div>
+    <h1>wishlist</h1>
+    <div class="sub">ほしいものを、眺める場所</div>
+  </header>
+
+  <div class="toolbar">
+    <input class="search" id="q" type="search" placeholder="SEARCH  名前・ブランド・色・サイズ">
+    <div class="filters" id="catFilters"></div>
+    <div class="filters" id="priFilters"></div>
+  </div>
+  <div class="count" id="count"></div>
+  <main class="grid" id="grid"></main>
+  <div class="empty" id="empty" hidden></div>
+  <footer class="foot">wishlist — collected with care</footer>
+</div>
+
+<script src="wishlist-data.js"></script>
+<script>
+(function(){
+  var items = (typeof WISHLIST !== "undefined" ? WISHLIST : []).slice();
+  var state = { q:"", cat:"すべて", pri:"すべて" };
+  var CATS = ["すべて","服","シューズ","バッグ","小物","アクセサリー","暮らし","その他"];
+  var PRIS = ["すべて","★★★","★★","★"];
+
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function yen(n){return "¥" + Number(n).toLocaleString("ja-JP");}
+
+  function buildFilters(el, options, key){
+    el.innerHTML = options.map(function(o){
+      return '<button type="button" data-v="'+esc(o)+'" class="'+(state[key]===o?"active":"")+'">'+esc(o)+'</button>';
+    }).join("");
+    Array.prototype.forEach.call(el.querySelectorAll("button"), function(b){
+      b.addEventListener("click", function(){
+        state[key] = b.getAttribute("data-v");
+        buildFilters(el, options, key);
+        render();
+      });
+    });
+  }
+
+  function matches(it){
+    if (state.cat !== "すべて" && it.category !== state.cat) return false;
+    if (state.pri !== "すべて" && it.priority !== state.pri) return false;
+    if (state.q){
+      var hay = [it.name,it.brand,it.color,it.size,it.category].join(" ").toLowerCase();
+      if (hay.indexOf(state.q.toLowerCase()) === -1) return false;
+    }
+    return true;
+  }
+
+  function card(it){
+    var done = (it.status === "買った" || it.status === "見送り");
+    var badge = it.status && it.status !== "ほしい"
+      ? '<span class="badge">'+esc(it.status)+'</span>' : "";
+    var img = it.image
+      ? '<img src="'+esc(it.image)+'" alt="'+esc(it.name)+'" loading="lazy">'
+      : '<div class="noimg">'+esc(it.brand||"")+'<br>'+esc(it.name||"")+'</div>';
+    var detail = [it.color, it.size ? "size "+it.size : ""].filter(Boolean).join("　·　");
+    var inner =
+      '<div class="ph">'+img+badge+'</div>' +
+      '<div class="meta">' +
+        (it.brand ? '<div class="brand">'+esc(it.brand)+'</div>' : "") +
+        '<div class="name">'+esc(it.name)+'</div>' +
+        (detail ? '<div class="detail">'+esc(detail)+'</div>' : "") +
+        (it.price != null ? '<div class="price">'+yen(it.price)+' <small>tax in</small></div>' : "") +
+        (it.priority ? '<div class="stars">'+esc(it.priority)+'</div>' : "") +
+      '</div>';
+    var body = it.productUrl
+      ? '<a href="'+esc(it.productUrl)+'" target="_blank" rel="noopener">'+inner+'</a>'
+      : inner;
+    return '<article class="card'+(done?" done":"")+'">'+body+'</article>';
+  }
+
+  function render(){
+    var list = items.filter(matches);
+    document.getElementById("grid").innerHTML = list.map(card).join("");
+    document.getElementById("count").textContent =
+      list.length + " item" + (list.length===1?"":"s");
+    var empty = document.getElementById("empty");
+    if (!list.length){
+      empty.hidden = false;
+      empty.textContent = items.length
+        ? "条件に合うものは、まだないみたい。"
+        : "まだ何もない、ほしい物リスト。気になる商品のリンクを送ると、ここに並んでいくよ。";
+    } else {
+      empty.hidden = true;
+    }
+  }
+
+  document.getElementById("q").addEventListener("input", function(e){
+    state.q = e.target.value.trim();
+    render();
+  });
+  buildFilters(document.getElementById("catFilters"), CATS, "cat");
+  buildFilters(document.getElementById("priFilters"), PRIS, "pri");
+  render();
+})();
+</script>
+</body>
+</html>
