@@ -22,8 +22,6 @@
   .view-switch button.active{color:#111}
   .ic-line{width:22px;height:5px;background:currentColor;display:block}
   .ic-square{width:15px;height:19px;background:currentColor;display:block}
-  .ic-none{width:15px;height:15px;border:2px solid currentColor;border-radius:50%;display:block;position:relative}
-  .ic-none::after{content:"";position:absolute;left:-2px;right:-2px;top:50%;height:2px;background:currentColor;transform:rotate(-45deg)}
   .cal-nav{display:flex;align-items:center;gap:14px}
   .cal-nav button{appearance:none;border:none;background:none;color:#999;font-size:18px;line-height:1;
     cursor:pointer;padding:4px 2px;transition:color .15s}
@@ -45,7 +43,7 @@
     box-shadow:0 3px 14px rgba(0,0,0,.16);transition:transform .18s ease,box-shadow .18s ease;background:#f4f4f4}
   .cover-item:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(0,0,0,.24);z-index:5}
   .cover-item img{width:100%;height:100%;object-fit:cover;display:block}
-  .pline{position:absolute;height:11px;z-index:2;cursor:pointer;transition:filter .15s}
+  .pline{position:absolute;height:11px;z-index:1;cursor:pointer;transition:filter .15s}
   .pline:hover{filter:brightness(.94);z-index:5}
   .tip{position:fixed;z-index:50;pointer-events:none;background:#111;color:#fff;border-radius:10px;
     padding:10px 13px;max-width:260px;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s;
@@ -95,9 +93,8 @@
       </div>
       <div class="cal-tools">
         <div class="view-switch" role="group" aria-label="表示切替">
-          <button type="button" id="viewPeriod" aria-label="期間ライン表示" title="期間"><span class="ic-line"></span></button>
-          <button type="button" id="viewCover" aria-label="表紙表示" title="表紙"><span class="ic-square"></span></button>
-          <button type="button" id="viewNone" aria-label="表示なし" title="なし"><span class="ic-none"></span></button>
+          <button type="button" id="viewPeriod" aria-label="期間ライン表示の切替" aria-pressed="true" title="期間ライン"><span class="ic-line"></span></button>
+          <button type="button" id="viewCover" aria-label="表紙表示の切替" aria-pressed="true" title="表紙"><span class="ic-square"></span></button>
         </div>
         <div class="cal-nav">
           <button type="button" id="calPrev" aria-label="前の月">‹</button>
@@ -120,8 +117,14 @@
   var now=new Date();
   var viewY=parseInt(params.get("year"),10)||now.getFullYear();
   var viewM=(parseInt(params.get("month"),10)||(now.getMonth()+1))-1;
-  var view=params.get("view");
-  if(view!=="cover"&&view!=="none"&&view!=="period")view="cover";
+  // 2つの独立トグル（本家方式）: 期間ライン / 表紙。初期は両方ON。
+  // ?line=0 / ?cover=0 で初期状態を指定可。旧 ?view=cover|period|none も解釈する。
+  var showLine=params.get("line")!=="0";
+  var showCover=params.get("cover")!=="0";
+  var legacyView=params.get("view");
+  if(legacyView==="cover"){showLine=false;showCover=true}
+  else if(legacyView==="period"){showLine=true;showCover=false}
+  else if(legacyView==="none"){showLine=false;showCover=false}
   var tip=document.getElementById("tip");
 
   function dstr(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -160,9 +163,11 @@
 
   function render(){
     document.getElementById("calTitle").textContent=MONTHS[viewM]+"' "+viewY;
-    document.getElementById("viewPeriod").classList.toggle("active",view==="period");
-    document.getElementById("viewCover").classList.toggle("active",view==="cover");
-    document.getElementById("viewNone").classList.toggle("active",view==="none");
+    var btnLine=document.getElementById("viewPeriod"),btnCover=document.getElementById("viewCover");
+    btnLine.classList.toggle("active",showLine);
+    btnLine.setAttribute("aria-pressed",String(showLine));
+    btnCover.classList.toggle("active",showCover);
+    btnCover.setAttribute("aria-pressed",String(showCover));
 
     var monthStart=new Date(viewY,viewM,1);
     var monthEnd=new Date(viewY,viewM+1,0);
@@ -180,7 +185,7 @@
 
     for(var w=0;w<weeks;w++){
       var weekEl=document.createElement("div");
-      weekEl.className="week"+(view==="cover"?" cover-week":"");
+      weekEl.className="week"+(showCover?" cover-week":"");
       var weekStart=new Date(gridStart.getFullYear(),gridStart.getMonth(),gridStart.getDate()+w*7);
       var weekEnd=new Date(weekStart.getFullYear(),weekStart.getMonth(),weekStart.getDate()+6);
       for(var i=0;i<7;i++){
@@ -191,7 +196,7 @@
         weekEl.appendChild(cell);
       }
 
-      if(view==="cover"){
+      if(showCover){
         var perDay={};
         books.forEach(function(item){
           if(item.end<weekStart||item.end>weekEnd)return;
@@ -211,7 +216,8 @@
           attachTip(el,item);
           weekEl.appendChild(el);
         });
-      }else if(view==="period"){
+      }
+      if(showLine){
         var lanes=[];
         books.forEach(function(item){
           if(item.end<weekStart||item.start>weekEnd)return;
@@ -230,7 +236,8 @@
           attachTip(el,item);
           weekEl.appendChild(el);
         });
-        if(lanes.length>3)weekEl.style.minHeight=(52+lanes.length*17+14)+"px";
+        var laneH=52+lanes.length*17+14;
+        if(lanes.length>3&&laneH>(showCover?196:132))weekEl.style.minHeight=laneH+"px";
       }
       body.appendChild(weekEl);
     }
@@ -240,15 +247,15 @@
     if(viewM<0){viewM=11;viewY--} if(viewM>11){viewM=0;viewY++}
     render();
   }
-  function setView(v){view=v;render()}
+  function toggleLine(){showLine=!showLine;render()}
+  function toggleCover(){showCover=!showCover;render()}
   document.getElementById("calPrev").onclick=function(){shift(-1)};
   document.getElementById("calNext").onclick=function(){shift(1)};
   document.getElementById("calToday").onclick=function(){
     viewY=now.getFullYear();viewM=now.getMonth();render();
   };
-  document.getElementById("viewPeriod").onclick=function(){setView("period")};
-  document.getElementById("viewCover").onclick=function(){setView("cover")};
-  document.getElementById("viewNone").onclick=function(){setView("none")};
+  document.getElementById("viewPeriod").onclick=toggleLine;
+  document.getElementById("viewCover").onclick=toggleCover;
 
   var picker=document.getElementById("picker");
   var pickerY=viewY, pickerTimer=null;
