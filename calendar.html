@@ -54,6 +54,25 @@
   .tip .tt{font-size:13px;font-weight:700;line-height:1.45}
   .tip .ta{font-size:11px;color:#bbb;margin-top:2px}
   .tip .tp{font-size:11px;color:#8fd0a8;margin-top:5px;font-weight:600;letter-spacing:.02em}
+  .cal-title{cursor:pointer}
+  .picker{position:absolute;z-index:60;background:#fff;border-radius:16px;
+    box-shadow:0 16px 44px rgba(0,0,0,.16),0 2px 8px rgba(0,0,0,.08);
+    padding:18px 20px 20px;width:300px;opacity:0;pointer-events:none;
+    transform:translateY(-4px);transition:opacity .16s ease,transform .16s ease}
+  .picker.on{opacity:1;pointer-events:auto;transform:translateY(0)}
+  .picker-year{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .picker-year .y{font-size:17px;font-weight:800;letter-spacing:.01em;color:#111}
+  .picker-year button{appearance:none;border:none;background:none;color:#999;font-size:18px;
+    line-height:1;cursor:pointer;padding:4px 8px;transition:color .15s}
+  .picker-year button:hover{color:#111}
+  .picker-months{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .picker-months button{appearance:none;border:1.5px solid transparent;background:none;cursor:pointer;
+    font-family:inherit;font-size:14px;font-weight:600;color:#333;border-radius:999px;
+    padding:7px 0;transition:background .13s,color .13s,border-color .13s}
+  .picker-months button:hover{background:#f2f2f2}
+  .picker-months button.this{border-color:#c9c9c9}
+  .picker-months button.sel{background:#111;color:#fff;border-color:#111}
+  .cal-head{position:relative}
   @media(max-width:560px){
     .week{min-height:96px}.week.cover-week{min-height:140px}
     .day .n{font-size:13px}.dow span{font-size:10px;padding-left:6px}
@@ -65,7 +84,15 @@
 <main class="widget">
   <section aria-label="読書カレンダー">
     <div class="cal-head">
-      <div class="cal-title" id="calTitle"></div>
+      <div class="cal-title" id="calTitle" title="年月を選ぶ"></div>
+      <div class="picker" id="picker">
+        <div class="picker-year">
+          <button type="button" id="pickerPrev" aria-label="前の年">‹</button>
+          <span class="y" id="pickerYear"></span>
+          <button type="button" id="pickerNext" aria-label="次の年">›</button>
+        </div>
+        <div class="picker-months" id="pickerMonths"></div>
+      </div>
       <div class="cal-tools">
         <div class="view-switch" role="group" aria-label="表示切替">
           <button type="button" id="viewPeriod" aria-label="期間ライン表示" title="期間"><span class="ic-line"></span></button>
@@ -222,6 +249,47 @@
   document.getElementById("viewPeriod").onclick=function(){setView("period")};
   document.getElementById("viewCover").onclick=function(){setView("cover")};
   document.getElementById("viewNone").onclick=function(){setView("none")};
+
+  var picker=document.getElementById("picker");
+  var pickerY=viewY, pickerTimer=null;
+  function renderPicker(){
+    document.getElementById("pickerYear").textContent=pickerY;
+    var box=document.getElementById("pickerMonths");
+    box.innerHTML="";
+    MONTHS.forEach(function(name,m){
+      var b=document.createElement("button");
+      b.type="button";b.textContent=name;
+      if(pickerY===viewY&&m===viewM)b.className="sel";
+      else if(pickerY===now.getFullYear()&&m===now.getMonth())b.className="this";
+      b.onclick=function(){
+        viewY=pickerY;viewM=m;closePicker();render();
+      };
+      box.appendChild(b);
+    });
+  }
+  function openPicker(){
+    clearTimeout(pickerTimer);
+    pickerY=viewY;renderPicker();
+    var title=document.getElementById("calTitle");
+    picker.style.left="0px";
+    picker.style.top=(title.offsetTop+title.offsetHeight+10)+"px";
+    picker.classList.add("on");
+  }
+  function closePicker(){picker.classList.remove("on")}
+  function scheduleClose(){pickerTimer=setTimeout(closePicker,260)}
+  var titleEl=document.getElementById("calTitle");
+  titleEl.addEventListener("mouseenter",openPicker);
+  titleEl.addEventListener("mouseleave",scheduleClose);
+  titleEl.addEventListener("click",function(){
+    picker.classList.contains("on")?closePicker():openPicker();
+  });
+  picker.addEventListener("mouseenter",function(){clearTimeout(pickerTimer)});
+  picker.addEventListener("mouseleave",scheduleClose);
+  document.getElementById("pickerPrev").onclick=function(){pickerY--;renderPicker()};
+  document.getElementById("pickerNext").onclick=function(){pickerY++;renderPicker()};
+  document.addEventListener("click",function(ev){
+    if(!picker.contains(ev.target)&&ev.target!==titleEl)closePicker();
+  });
   render();
 })();
 </script>
