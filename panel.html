@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>what i read</title>
+<link rel="stylesheet" href="common.css">
+</head>
+<body class="single single-panel">
+<main class="widget">
+    <section aria-label="今年読んだ本">
+      <h2>what i read</h2>
+      <div class="sub" id="panelYear"></div>
+      <div class="quote" id="quote"></div>
+      <div class="panel-cols">
+        <div><div class="label">reading now</div><div id="readingNow"></div></div>
+        <div><div class="label">wishlist</div><div id="wishlist"></div></div>
+        <div><div class="label">this year</div><div id="thisYear"></div></div>
+      </div>
+    </section>
+</main>
+<script src="data.js"></script>
+<script src="common.js"></script>
+<script>renderPanel();</script>
+</body>
+</html>
