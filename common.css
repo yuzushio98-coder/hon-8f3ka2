@@ -125,3 +125,6 @@
     body.single .widget{padding:14px 14px 18px}
   }
 
+
+  .book-link{display:block;color:inherit;text-decoration:none;cursor:pointer}
+  .book-link:hover .reading-title,.book-link:hover .wish-title{text-decoration:underline;text-underline-offset:3px}

@@ -213,6 +213,7 @@
           var img=document.createElement("img");
           img.src=item.book.cover||"";img.alt=item.book.title;
           el.appendChild(img);
+          if(item.book.notionUrl){el.title="Notionで開く";el.onclick=function(){window.open(item.book.notionUrl,"_blank","noopener")};}
           attachTip(el,item);
           weekEl.appendChild(el);
         });
@@ -233,6 +234,7 @@
           el.style.width=((colE-colS+1)*100/7)+"%";
           el.style.top=(52+lane*17)+"px";
           el.style.background=item.color;
+          if(item.book.notionUrl){el.style.cursor="pointer";el.title="Notionで開く";el.onclick=function(){window.open(item.book.notionUrl,"_blank","noopener")};}
           attachTip(el,item);
           weekEl.appendChild(el);
         });

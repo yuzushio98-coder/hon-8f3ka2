@@ -17,6 +17,10 @@ function starsHTML(r){ if(r==null) return '<span style="color:var(--soft);font-s
   var o='<span class="stars">'; for(var i=1;i<=5;i++) o+= i<=r ? "★" : '<span class="off">★</span>';
   return o+"</span>"; }
 function spineOf(b,i){ return b.spine || PALETTE[i % PALETTE.length]; }
+function bookLinkOpen(b){ return b && b.notionUrl
+  ? '<a class="book-link" href="'+esc(b.notionUrl)+'" target="_blank" rel="noopener" title="Notionで開く">'
+  : ""; }
+function bookLinkClose(b){ return b && b.notionUrl ? "</a>" : ""; }
 
 var NOW = new Date();
 var THIS_YEAR = NOW.getFullYear();
@@ -62,12 +66,13 @@ function renderPanel(){
   var rn = document.getElementById("readingNow");
   if(reading.length){
     var b = reading[0];
-    rn.innerHTML = (b.cover ? '<img class="reading-cover" src="'+esc(b.cover)+'" alt="『'+esc(b.title)+'』の表紙">' : "")
+    rn.innerHTML = bookLinkOpen(b)
+      + (b.cover ? '<img class="reading-cover" src="'+esc(b.cover)+'" alt="『'+esc(b.title)+'』の表紙">' : "")
       + '<div class="reading-title">'+esc(b.title)+'</div>'
-      + '<div class="reading-author">'+esc(b.author)+'</div>'
+      + '<div class="reading-author">'+esc(b.author)+'</div>' + bookLinkClose(b)
       + reading.slice(1).map(function(x){
-          return '<div class="wish-item"><div class="wish-title">'+esc(x.title)+'</div>'
-               + '<div class="wish-author">'+esc(x.author)+'</div></div>'; }).join("");
+          return '<div class="wish-item">'+bookLinkOpen(x)+'<div class="wish-title">'+esc(x.title)+'</div>'
+               + '<div class="wish-author">'+esc(x.author)+'</div>'+bookLinkClose(x)+'</div>'; }).join("");
   } else {
     rn.innerHTML = '<p class="empty" style="margin-top:12px">いま読んでいる本は<br>ありません</p>';
   }
@@ -75,8 +80,8 @@ function renderPanel(){
   var wish = BOOKS.filter(function(b){ return b.status==="読みたい"; });
   document.getElementById("wishlist").innerHTML = wish.length
     ? wish.map(function(b){
-        return '<div class="wish-item"><div class="wish-title">'+esc(b.title)+'</div>'
-             + '<div class="wish-author">'+esc(b.author)+'</div></div>'; }).join("")
+        return '<div class="wish-item">'+bookLinkOpen(b)+'<div class="wish-title">'+esc(b.title)+'</div>'
+             + '<div class="wish-author">'+esc(b.author)+'</div>'+bookLinkClose(b)+'</div>'; }).join("")
     : '<p class="empty" style="margin-top:12px">読みたい本を<br>ここに集める</p>';
 
   var fin = finishedIn(THIS_YEAR), st = statsOf(fin);
@@ -114,7 +119,7 @@ function renderCalendar(){
     BOOKS.forEach(function(b,bi){
       var s=parseDate(b.startedAt), f=parseDate(b.finishedAt);
       if(f && f.getTime()===d.getTime() && b.cover)
-        covers += '<img class="cal-cover" src="'+esc(b.cover)+'" alt="『'+esc(b.title)+'』読了" title="『'+esc(b.title)+'』 '+esc(fmtDate(b.finishedAt))+' 読了">';
+        covers += bookLinkOpen(b)+'<img class="cal-cover" src="'+esc(b.cover)+'" alt="『'+esc(b.title)+'』読了" title="『'+esc(b.title)+'』 '+esc(fmtDate(b.finishedAt))+' 読了">'+bookLinkClose(b);
       var end=f || (b.status==="読んでる" ? NOW : null);
       if(s && end && d>=new Date(s.getFullYear(),s.getMonth(),s.getDate())
                   && d<=new Date(end.getFullYear(),end.getMonth(),end.getDate()))
@@ -180,8 +185,18 @@ function renderShelves(){
       }
       btn.addEventListener("mouseenter",flipCheck);
       btn.addEventListener("focus",flipCheck);
+      if(b.notionUrl){
+        btn.style.cursor="pointer"; pop.style.cursor="pointer";
+        pop.title="Notionで開く";
+        pop.addEventListener("click",function(ev){
+          ev.stopPropagation();
+          window.open(b.notionUrl,"_blank","noopener");
+        });
+      }
       btn.addEventListener("click",function(ev){
-        ev.stopPropagation(); flipCheck();
+        ev.stopPropagation();
+        if(b.notionUrl){ window.open(b.notionUrl,"_blank","noopener"); return; }
+        flipCheck();
         var was=wrap.classList.contains("active");
         document.querySelectorAll(".book.active").forEach(function(el){el.classList.remove("active");});
         if(!was) wrap.classList.add("active");
