@@ -7,16 +7,14 @@
 <style>
   :root{
     --ink:#171713; --soft:#8b8b86; --faint:#b9b9b2;
-    --line:#dddcd4; --line-soft:#e9e8e0; --bg:#fdfcf8;
-    --frame:#23231f;           /* 細い黒スチールフレーム（HAY Colour Rack風） */
-    --brass:#b08d57;
+    --line:#e3e2da; --line-soft:#eeeeea; --bg:#ffffff;
     --sans:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic",Meiryo,system-ui,sans-serif;
     --serif:"Hiragino Mincho ProN","Hiragino Mincho","Yu Mincho","YuMincho",Georgia,serif;
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
   body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
-  .widget{max-width:1120px;margin:0 auto;padding:30px 30px 52px}
+  .widget{max-width:1120px;margin:0 auto;padding:30px 30px 52px;background:#fff}
   h1{font-size:27px;font-weight:800;letter-spacing:-.01em;margin:0 0 18px}
   .rule{height:1px;background:var(--line)}
   .label{font-size:10.5px;color:var(--soft);letter-spacing:.04em}
@@ -38,53 +36,28 @@
   .filters input[type=search]:focus,.filters select:focus{border-color:var(--line)}
   .filters .hit{font-size:11px;color:var(--soft)}
 
-  /* ---------- rack ---------- */
-  section.cat{margin-top:52px}
-  .cat-head{display:flex;align-items:baseline;gap:12px;padding:0 4px}
-  .cat-head h2{font-size:19px;font-weight:800;letter-spacing:-.01em;margin:0}
+  /* ---------- simple grid ---------- */
+  section.cat{margin-top:44px}
+  .cat-head{display:flex;align-items:baseline;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--line-soft)}
+  .cat-head h2{font-size:16px;font-weight:800;letter-spacing:-.01em;margin:0}
   .cat-head .count{font-size:11px;color:var(--soft)}
-
-  .rack{position:relative;margin-top:14px;padding:0 10px 26px}
-  /* 両端の細い脚 */
-  .rack::before,.rack::after{content:"";position:absolute;top:0;bottom:14px;width:3px;
-    background:var(--frame);border-radius:2px}
-  .rack::before{left:10px}
-  .rack::after{right:10px}
-  /* 上の横棒（ハンガーをかけるバー） */
-  .rack-bar{height:3px;background:var(--frame);border-radius:2px;margin:0 -4px}
-  /* 下段の棚板と脚の足 */
-  .rack-shelf{position:absolute;left:2px;right:2px;bottom:14px;height:3px;
-    background:var(--frame);border-radius:2px;opacity:.92}
-  .rack-feet{position:absolute;left:0;right:0;bottom:8px;height:3px}
-  .rack-feet::before,.rack-feet::after{content:"";position:absolute;width:34px;height:3px;
-    background:var(--frame);border-radius:2px}
-  .rack-feet::before{left:-2px}
-  .rack-feet::after{right:-2px}
-
-  .rack-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));
-    gap:30px 20px;padding:0 30px;margin-top:0}
-  .rack.shelf-mode .rack-items{padding-top:22px;align-items:end}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:34px 26px;margin-top:26px}
 
   .item{position:relative;transition:transform .25s ease}
-  .item:hover{transform:translateY(-5px)}
+  .item:hover{transform:translateY(-3px)}
   .item a{display:block;color:inherit;text-decoration:none}
-  /* ハンガー（フック＋三角形の細線） */
-  .hanger{display:flex;justify-content:center;height:40px;margin-bottom:-6px;pointer-events:none}
-  .hanger svg{height:40px;width:64px;overflow:visible}
-  .hanger path,.hanger line{stroke:var(--frame);stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
-  .hanger .hook{stroke:var(--brass)}
-  .item .ph{aspect-ratio:3/4;background:#fff;border:1px solid var(--line-soft);overflow:hidden;
-    display:flex;align-items:center;justify-content:center;
-    box-shadow:0 6px 14px rgba(35,33,26,.05)}
-  .rack.shelf-mode .item .ph{box-shadow:0 2px 6px rgba(35,33,26,.06)}
-  .item img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s ease}
-  .item:hover img{transform:scale(1.04)}
+  /* 白背景の単体画像を白地に溶け込ませ、アイテムだけ浮かぶ透過風表示 */
+  .item .ph{aspect-ratio:3/4;background:#fff;overflow:hidden;
+    display:flex;align-items:center;justify-content:center}
+  .item img{width:100%;height:100%;object-fit:contain;display:block;
+    mix-blend-mode:multiply;transition:transform .3s ease}
+  .item:hover img{transform:scale(1.03)}
   .item .noimg{font-family:var(--serif);font-size:12px;color:var(--faint);padding:10px;text-align:center;line-height:1.7}
-  .item .name{font-size:11.5px;font-weight:700;line-height:1.6;margin-top:10px;text-align:center}
-  .item .brand{font-size:10.5px;color:var(--soft);margin-top:1px;text-align:center}
-  .item .price{font-size:10.5px;color:var(--soft);margin-top:1px;text-align:center}
+  .item .name{font-size:12px;font-weight:700;line-height:1.6;margin-top:12px}
+  .item .brand{font-size:10.5px;color:var(--soft);margin-top:1px}
+  .item .meta{font-size:10.5px;color:var(--soft);margin-top:1px}
   .item .tip{position:absolute;left:50%;bottom:calc(100% + 4px);transform:translateX(-50%) translateY(3px);
-    background:#fff;border:1px solid var(--line-soft);border-radius:4px;box-shadow:0 10px 26px rgba(30,28,24,.14);
+    background:#fff;border:1px solid var(--line-soft);border-radius:4px;box-shadow:0 10px 26px rgba(30,28,24,.10);
     padding:9px 12px;min-width:150px;max-width:220px;opacity:0;visibility:hidden;pointer-events:none;
     transition:opacity .16s ease,transform .16s ease,visibility .16s;z-index:20}
   .item:hover .tip,.item:focus-within .tip{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0)}
@@ -92,13 +65,13 @@
   .tip .t-meta{font-size:11px;color:var(--soft);margin-top:2px;line-height:1.6}
   .badge{display:inline-block;font-size:9.5px;color:var(--soft);border:1px solid var(--line-soft);
     border-radius:999px;padding:1px 7px;margin-top:5px}
-  .cat-empty{padding:34px 30px 40px;text-align:center}
-  .all-empty{margin-top:52px}
-  .all-empty .big{font-family:var(--serif);font-size:15px;line-height:2;color:var(--ink);text-align:center;padding-top:44px}
-  .all-empty .sub{font-size:11.5px;color:var(--soft);line-height:1.9;margin-top:6px;text-align:center;padding-bottom:52px}
+  .cat-empty{padding:30px 0 6px}
+  .all-empty{margin-top:52px;text-align:center}
+  .all-empty .big{font-family:var(--serif);font-size:15px;line-height:2}
+  .all-empty .sub{font-size:11.5px;color:var(--soft);line-height:1.9;margin-top:6px}
   @media (max-width:560px){
     .widget{padding:22px 16px 44px}
-    .rack-items{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));padding:0 18px;gap:24px 14px}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:26px 16px}
   }
 </style>
 </head>
@@ -123,8 +96,6 @@
 <script>
 (function(){
   var CATEGORIES = ["トップス","ボトムス","ワンピース","アウター","シューズ","バッグ","小物","アクセサリー"];
-  /* 吊るせないカテゴリはラック下段の棚に置く */
-  var SHELF_CATS = ["シューズ","バッグ","小物","アクセサリー"];
   var SEASONS = ["すべて","春","夏","秋","冬","通年"];
   var items = (typeof CLOSET_ITEMS !== "undefined" && Array.isArray(CLOSET_ITEMS)) ? CLOSET_ITEMS : [];
   var season = "すべて";
@@ -185,18 +156,14 @@
     });
   }
 
-  var HANGER = '<div class="hanger" aria-hidden="true"><svg viewBox="0 0 64 40">' +
-    '<path class="hook" d="M32 14 V9 a4.5 4.5 0 1 1 4.5-4.5"/>' +
-    '<path d="M32 14 L4 34"/><path d="M32 14 L60 34"/><line x1="4" y1="34" x2="60" y2="34"/></svg></div>';
-
-  function itemHtml(it, shelfMode){
-    var inner = shelfMode ? "" : HANGER;
-    inner += '<div class="ph">' + (it.image
+  function itemHtml(it){
+    var inner = '<div class="ph">' + (it.image
       ? '<img src="' + esc(it.image) + '" alt="' + esc(it.name) + '" loading="lazy">'
       : '<div class="noimg">' + esc(it.name) + '</div>') + '</div>';
     inner += '<div class="name">' + esc(it.name) + '</div>';
     if (it.brand) inner += '<div class="brand">' + esc(it.brand) + '</div>';
-    if (typeof it.price === "number") inner += '<div class="price">' + yen(it.price) + '</div>';
+    var meta = [it.color, it.size, (typeof it.price === "number" ? yen(it.price) : "")].filter(Boolean).join(" / ");
+    if (meta) inner += '<div class="meta">' + esc(meta) + '</div>';
     var tipMeta = [it.brand, (typeof it.price === "number" ? yen(it.price) : ""), it.color,
       it.size ? ("サイズ " + it.size) : "", (it.seasons || []).join("・")].filter(Boolean).join(" / ");
     var tip = '<div class="tip"><div class="t-name">' + esc(it.name) + '</div>' +
@@ -208,24 +175,12 @@
     return '<div class="item">' + tip + body + '</div>';
   }
 
-  function rackHtml(cat, list){
-    var shelfMode = SHELF_CATS.indexOf(cat) >= 0;
-    var html = '<div class="rack' + (shelfMode ? ' shelf-mode' : '') + '">';
-    html += '<div class="rack-bar"></div>';
-    html += list.length
-      ? '<div class="rack-items">' + list.map(function(it){ return itemHtml(it, shelfMode); }).join("") + '</div>'
-      : '<div class="cat-empty empty">条件に合うものは、まだかかっていない。</div>';
-    html += '<div class="rack-shelf"></div><div class="rack-feet"></div></div>';
-    return html;
-  }
-
   function renderBody(){
     var el = document.getElementById("body");
     if (!items.length){
-      el.innerHTML = '<div class="all-empty"><div class="rack"><div class="rack-bar"></div>' +
-        '<div class="big">まだ何もかかっていないクローゼット。</div>' +
-        '<div class="sub">買ったものの商品ページのリンクを送ると、ここに少しずつ増えていくよ。</div>' +
-        '<div class="rack-shelf"></div><div class="rack-feet"></div></div></div>';
+      el.innerHTML = '<div class="all-empty">' +
+        '<div class="big">まだ何も入っていないクローゼット。</div>' +
+        '<div class="sub">買ったものの商品ページのリンクを送ると、ここに少しずつ増えていくよ。</div></div>';
       return;
     }
     var html = "";
@@ -234,12 +189,17 @@
       var all = items.filter(function(it){ return it.category === cat; });
       if (!all.length) return;
       html += '<section class="cat"><div class="cat-head"><h2>' + esc(cat) + '</h2>' +
-        '<span class="count">' + list.length + '点</span></div>' + rackHtml(cat, list) + '</section>';
+        '<span class="count">' + list.length + '点</span></div>' +
+        (list.length
+          ? '<div class="grid">' + list.map(itemHtml).join("") + '</div>'
+          : '<div class="cat-empty empty">条件に合うものは、まだない。</div>') +
+        '</section>';
     });
     var other = items.filter(function(it){ return CATEGORIES.indexOf(it.category) < 0 && visible(it); });
     if (other.length){
       html += '<section class="cat"><div class="cat-head"><h2>その他</h2>' +
-        '<span class="count">' + other.length + '点</span></div>' + rackHtml("その他", other) + '</section>';
+        '<span class="count">' + other.length + '点</span></div>' +
+        '<div class="grid">' + other.map(itemHtml).join("") + '</div></section>';
     }
     el.innerHTML = html;
   }

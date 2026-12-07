@@ -9,6 +9,9 @@
    - 購入日が分からない過去のものは、DBの「購入時期」に
      「〜2026.12以前」を付け、購入日は空欄にする。
      購入時期の選択肢: 〜2026.12以前 / 2027 / 2028 / 2029 / 2030
+   - 画像はモデルなし・アイテム単体・白背景のものを選ぶ
+     （モデル着用写真は使わない）。ウィジェット側で
+     mix-blend-mode: multiply により白地に溶け込む透過風表示になる。
    - サイズ（size）と色（color）は検索・絞り込み対象。
      色は統一表記にする（例: "05 GRAY"、"ブラック" などブランド表記を保持）。
      サイズは "M"、"24.5cm"、"フリー" のような表記。
@@ -39,7 +42,7 @@ var CLOSET_ITEMS = [
     seasons: ["通年"],
     color: "05 GRAY",
     size: "M",
-    image: "https://image.uniqlo.com/UQ/ST3/jp/imagesgoods/495815/item/jpgoods_05_495815_3x4.jpg",
+    image: "https://image.uniqlo.com/UQ/ST3/AsianCommon/imagesgoods/495815/item/goods_05_495815_3x4.jpg",
     price: 4990,
     status: "愛用中",
     notionUrl: "https://app.notion.com/p/42f5898bf2b5813e8709d22b51bc3dd5"
@@ -51,7 +54,7 @@ var CLOSET_ITEMS = [
     seasons: ["通年"],
     color: "09 BLACK",
     size: "M",
-    image: "https://image.uniqlo.com/UQ/ST3/jp/imagesgoods/495815/item/jpgoods_09_495815_3x4.jpg",
+    image: "https://image.uniqlo.com/UQ/ST3/AsianCommon/imagesgoods/495815/item/goods_09_495815_3x4.jpg",
     price: 4990,
     status: "愛用中",
     notionUrl: "https://app.notion.com/p/42f5898bf2b581828a2bdeaa44993b39"
@@ -63,7 +66,7 @@ var CLOSET_ITEMS = [
     seasons: ["通年"],
     color: "30 NATURAL",
     size: "M",
-    image: "https://image.uniqlo.com/UQ/ST3/jp/imagesgoods/495815/item/jpgoods_30_495815_3x4.jpg",
+    image: "https://image.uniqlo.com/UQ/ST3/AsianCommon/imagesgoods/495815/item/goods_30_495815_3x4.jpg",
     price: 4990,
     status: "愛用中",
     notionUrl: "https://app.notion.com/p/42f5898bf2b5814c9e72eb487cb15ff2"
