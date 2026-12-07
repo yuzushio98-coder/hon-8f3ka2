@@ -6,24 +6,176 @@
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
 <title>calendar</title>
-<link rel="stylesheet" href="common.css">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#fff;color:#111;
+    font-family:"Inter","Helvetica Neue",Helvetica,Arial,"Hiragino Kaku Gothic ProN",sans-serif;
+    -webkit-font-smoothing:antialiased}
+  .widget{max-width:880px;margin:0 auto;padding:28px 22px 36px}
+  .cal-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:22px}
+  .cal-title{font-size:clamp(44px,8vw,72px);font-weight:800;letter-spacing:-.035em;line-height:.95;color:#0a0a0a}
+  .cal-nav{display:flex;gap:6px;padding-bottom:8px}
+  .cal-nav button{appearance:none;border:1px solid #e5e5e5;background:#fff;color:#555;
+    width:34px;height:34px;border-radius:50%;font-size:17px;line-height:1;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s}
+  .cal-nav button:hover{background:#111;color:#fff;border-color:#111}
+  .cal-nav button.today{width:auto;border-radius:999px;padding:0 14px;font-size:11px;font-weight:600;letter-spacing:.04em}
+  .dow{display:grid;grid-template-columns:repeat(7,1fr);border-bottom:1px solid #e8e8e8;padding-bottom:8px}
+  .dow span{font-size:10px;font-weight:700;letter-spacing:.14em;color:#b5b5b5;padding-left:8px}
+  .dow span:first-child{color:#d98a8a}
+  .dow span:last-child{color:#8aa3d9}
+  .week{position:relative;display:grid;grid-template-columns:repeat(7,1fr);border-bottom:1px solid #efefef;min-height:104px}
+  .day{border-left:1px solid #f3f3f3;padding:7px 8px;position:relative}
+  .day:first-child{border-left:none}
+  .day .n{font-size:11px;font-weight:600;color:#c2c2c2}
+  .day.other .n{color:#e2e2e2}
+  .day.today .n{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;
+    border-radius:50%;background:#111;color:#fff;margin:-3px 0 0 -4px}
+  .band{position:absolute;height:56px;border-radius:7px;overflow:hidden;cursor:pointer;
+    box-shadow:0 2px 10px rgba(0,0,0,.14);transition:transform .18s ease,box-shadow .18s ease;z-index:2}
+  .band:hover{transform:translateY(-3px) scale(1.015);box-shadow:0 10px 24px rgba(0,0,0,.22);z-index:5}
+  .band img{width:100%;height:100%;object-fit:cover;object-position:center 22%;display:block}
+  .band .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.42),rgba(0,0,0,0) 62%)}
+  .band .t{position:absolute;left:10px;bottom:7px;right:8px;color:#fff;font-size:11px;font-weight:700;
+    letter-spacing:.01em;text-shadow:0 1px 6px rgba(0,0,0,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .band.cont-l{border-top-left-radius:0;border-bottom-left-radius:0}
+  .band.cont-r{border-top-right-radius:0;border-bottom-right-radius:0}
+  .tip{position:fixed;z-index:50;pointer-events:none;background:#111;color:#fff;border-radius:10px;
+    padding:10px 13px;max-width:260px;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s;
+    box-shadow:0 12px 30px rgba(0,0,0,.25)}
+  .tip.on{opacity:1;transform:translateY(0)}
+  .tip .tt{font-size:13px;font-weight:700;line-height:1.45}
+  .tip .ta{font-size:11px;color:#bbb;margin-top:2px}
+  .tip .tp{font-size:11px;color:#8fd0a8;margin-top:5px;font-weight:600;letter-spacing:.02em}
+  .empty{padding:26px 4px 6px;color:#c9c9c9;font-size:12px;letter-spacing:.03em}
+  @media(max-width:560px){.week{min-height:82px}.band{height:44px}.band .t{display:none}}
+</style>
 </head>
-<body class="single single-calendar">
+<body>
 <main class="widget">
-    <section aria-label="読書カレンダー">
-      <div class="cal-head">
-        <div class="cal-title" id="calTitle"></div>
-        <div class="cal-nav">
-          <button type="button" id="calPrev" aria-label="前の月">‹</button>
-          <button type="button" id="calToday" aria-label="今月へ" style="font-size:11px">today</button>
-          <button type="button" id="calNext" aria-label="次の月">›</button>
-        </div>
+  <section aria-label="読書カレンダー">
+    <div class="cal-head">
+      <div class="cal-title" id="calTitle"></div>
+      <div class="cal-nav">
+        <button type="button" id="calPrev" aria-label="前の月">‹</button>
+        <button type="button" class="today" id="calToday">today</button>
+        <button type="button" id="calNext" aria-label="次の月">›</button>
       </div>
-      <div class="cal-grid" id="calGrid"></div>
-    </section>
+    </div>
+    <div class="dow"><span>SUN</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span></div>
+    <div id="calBody"></div>
+    <div class="empty" id="calEmpty" hidden>この月に読んだ本はまだありません</div>
+  </section>
 </main>
+<div class="tip" id="tip"></div>
 <script src="data.js"></script>
-<script src="common.js"></script>
-<script>renderCalendar();</script>
+<script>
+(function(){
+  var MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var params=new URLSearchParams(location.search);
+  var now=new Date();
+  var viewY=parseInt(params.get("year"),10)||now.getFullYear();
+  var viewM=(parseInt(params.get("month"),10)||(now.getMonth()+1))-1;
+  var tip=document.getElementById("tip");
+
+  function dstr(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+  function parse(s){if(!s)return null;var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
+  function fmt(d){return d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate()}
+
+  function period(book,monthStart,monthEnd){
+    var today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    var end=parse(book.finishedAt);
+    var start=parse(book.startedAt);
+    if(book.status==="読んでる"&&!end)end=today;
+    if(!end&&!start)return null;
+    if(!end)end=start;
+    if(!start)start=(book.status==="読んでる")?new Date(Math.max(monthStart,today.getTime()-6*864e5)):end;
+    if(end<monthStart||start>monthEnd)return null;
+    return{start:start,end:end};
+  }
+
+  function render(){
+    document.getElementById("calTitle").textContent=MONTHS[viewM]+"' "+viewY;
+    var monthStart=new Date(viewY,viewM,1);
+    var monthEnd=new Date(viewY,viewM+1,0);
+    var gridStart=new Date(viewY,viewM,1-monthStart.getDay());
+    var weeks=Math.ceil(((monthStart.getDay()+monthEnd.getDate()))/7);
+    var books=(typeof BOOKS!=="undefined"?BOOKS:[])
+      .map(function(b){var p=period(b,monthStart,monthEnd);return p?{book:b,start:p.start,end:p.end}:null})
+      .filter(Boolean)
+      .sort(function(a,b){return a.start-b.start});
+    document.getElementById("calEmpty").hidden=books.length>0;
+
+    var body=document.getElementById("calBody");
+    body.innerHTML="";
+    var todayStr=dstr(now);
+
+    for(var w=0;w<weeks;w++){
+      var weekEl=document.createElement("div");weekEl.className="week";
+      var weekStart=new Date(gridStart.getFullYear(),gridStart.getMonth(),gridStart.getDate()+w*7);
+      var weekEnd=new Date(weekStart.getFullYear(),weekStart.getMonth(),weekStart.getDate()+6);
+      for(var i=0;i<7;i++){
+        var d=new Date(weekStart.getFullYear(),weekStart.getMonth(),weekStart.getDate()+i);
+        var cell=document.createElement("div");
+        cell.className="day"+(d.getMonth()!==viewM?" other":"")+(dstr(d)===todayStr?" today":"");
+        cell.innerHTML='<span class="n">'+d.getDate()+'</span>';
+        weekEl.appendChild(cell);
+      }
+      // lane assignment for overlapping bands in this week
+      var lanes=[];
+      books.forEach(function(item){
+        if(item.end<weekStart||item.start>weekEnd)return;
+        var s=item.start<weekStart?weekStart:item.start;
+        var e=item.end>weekEnd?weekEnd:item.end;
+        var colS=s.getDay(),colE=e.getDay();
+        var lane=0;
+        while(lanes[lane]&&lanes[lane].some(function(r){return colS<=r[1]&&colE>=r[0]}))lane++;
+        (lanes[lane]=lanes[lane]||[]).push([colS,colE]);
+
+        var band=document.createElement("div");
+        band.className="band"+(item.start<weekStart?" cont-l":"")+(item.end>weekEnd?" cont-r":"");
+        band.style.left="calc("+(colS*100/7)+"% + 5px)";
+        band.style.width="calc("+((colE-colS+1)*100/7)+"% - 10px)";
+        band.style.top=(30+lane*62)+"px";
+        var img=document.createElement("img");
+        img.src=item.book.cover||"";img.alt=item.book.title;
+        band.appendChild(img);
+        var shade=document.createElement("div");shade.className="shade";band.appendChild(shade);
+        if(item.start>=weekStart){
+          var t=document.createElement("div");t.className="t";t.textContent=item.book.title;band.appendChild(t);
+        }
+        band.addEventListener("mouseenter",function(ev){
+          tip.innerHTML='<div class="tt"></div><div class="ta"></div><div class="tp"></div>';
+          tip.querySelector(".tt").textContent=item.book.title;
+          tip.querySelector(".ta").textContent=item.book.author||"";
+          tip.querySelector(".tp").textContent=fmt(item.start)+" – "+fmt(item.end)
+            +(item.book.status==="読んでる"?"（読んでる）":"");
+          tip.classList.add("on");move(ev);
+        });
+        band.addEventListener("mousemove",move);
+        band.addEventListener("mouseleave",function(){tip.classList.remove("on")});
+        weekEl.appendChild(band);
+      });
+      if(lanes.length>1)weekEl.style.minHeight=(30+lanes.length*62+8)+"px";
+      body.appendChild(weekEl);
+    }
+  }
+  function move(ev){
+    var x=Math.min(ev.clientX+16,innerWidth-276),y=ev.clientY+18;
+    tip.style.left=x+"px";tip.style.top=y+"px";
+  }
+  function shift(n){
+    viewM+=n;
+    if(viewM<0){viewM=11;viewY--} if(viewM>11){viewM=0;viewY++}
+    render();
+  }
+  document.getElementById("calPrev").onclick=function(){shift(-1)};
+  document.getElementById("calNext").onclick=function(){shift(1)};
+  document.getElementById("calToday").onclick=function(){
+    viewY=now.getFullYear();viewM=now.getMonth();render();
+  };
+  render();
+})();
+</script>
 </body>
 </html>
