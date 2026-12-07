@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>closet!</title>
+<style>
+  :root{
+    --ink:#111110; --soft:#8b8b86; --faint:#b9b9b2;
+    --line:#d9d9d4; --line-soft:#e8e8e3; --bg:#ffffff;
+    --sans:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic",Meiryo,system-ui,sans-serif;
+    --serif:"Hiragino Mincho ProN","Hiragino Mincho","Yu Mincho","YuMincho",Georgia,serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+  .widget{max-width:1120px;margin:0 auto;padding:30px 30px 48px}
+  h1{font-size:27px;font-weight:800;letter-spacing:-.01em;margin:0 0 18px}
+  .rule{height:1px;background:var(--line)}
+  .label{font-size:10.5px;color:var(--soft);letter-spacing:.04em}
+  .empty{color:var(--faint);font-size:12px;line-height:1.9}
+
+  .head-row{display:flex;justify-content:space-between;align-items:baseline;gap:20px;flex-wrap:wrap;margin-top:22px}
+  .stats{display:flex;gap:34px;flex-wrap:wrap}
+  .stat .v{font-size:19px;font-weight:800;line-height:1.15}
+  .stat .v small{font-size:10.5px;font-weight:600;color:var(--soft)}
+  .seasons{display:flex;gap:6px;flex-wrap:wrap}
+  .seasons button{appearance:none;border:1px solid var(--line-soft);background:#fff;color:var(--soft);
+    font-family:var(--sans);font-size:11px;padding:5px 12px;border-radius:999px;cursor:pointer;line-height:1.4}
+  .seasons button:hover{color:var(--ink);border-color:var(--line)}
+  .seasons button.active{background:var(--ink);border-color:var(--ink);color:#fff}
+
+  section.cat{margin-top:44px}
+  .cat-head{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:8px}
+  .cat-head h2{font-size:19px;font-weight:800;letter-spacing:-.01em;margin:0}
+  .cat-head .count{font-size:11px;color:var(--soft)}
+  .rail{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:26px 18px;padding-top:20px}
+  .item{position:relative}
+  .item a{display:block;color:inherit;text-decoration:none}
+  .item .ph{aspect-ratio:3/4;background:#fafaf7;border:1px solid var(--line-soft);overflow:hidden;
+    display:flex;align-items:center;justify-content:center}
+  .item img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s ease}
+  .item:hover img{transform:scale(1.03)}
+  .item .noimg{font-family:var(--serif);font-size:12px;color:var(--faint);padding:10px;text-align:center;line-height:1.7}
+  .item .name{font-size:11.5px;font-weight:700;line-height:1.6;margin-top:9px}
+  .item .brand{font-size:10.5px;color:var(--soft);margin-top:1px}
+  .item .price{font-size:10.5px;color:var(--soft);margin-top:1px}
+  .item .tip{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%) translateY(3px);
+    background:#fff;border:1px solid var(--line-soft);border-radius:4px;box-shadow:0 10px 26px rgba(30,28,24,.14);
+    padding:9px 12px;min-width:150px;max-width:220px;opacity:0;visibility:hidden;pointer-events:none;
+    transition:opacity .16s ease,transform .16s ease,visibility .16s;z-index:20}
+  .item:hover .tip,.item:focus-within .tip{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0)}
+  .tip .t-name{font-family:var(--serif);font-size:12.5px;font-weight:700;line-height:1.55}
+  .tip .t-meta{font-size:11px;color:var(--soft);margin-top:2px;line-height:1.6}
+  .badge{display:inline-block;font-size:9.5px;color:var(--soft);border:1px solid var(--line-soft);
+    border-radius:999px;padding:1px 7px;margin-top:5px}
+  .cat-empty{padding:20px 2px 4px}
+  .all-empty{margin-top:52px;text-align:left}
+  .all-empty .big{font-family:var(--serif);font-size:15px;line-height:2;color:var(--ink)}
+  .all-empty .sub{font-size:11.5px;color:var(--soft);line-height:1.9;margin-top:6px}
+  @media (max-width:560px){ .widget{padding:22px 18px 40px} .rail{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))} }
+</style>
+</head>
+<body>
+<div class="widget">
+  <h1>closet!</h1>
+  <div class="rule"></div>
+  <div class="head-row">
+    <div class="stats" id="stats"></div>
+    <div class="seasons" id="seasons" aria-label="季節フィルタ"></div>
+  </div>
+  <div id="body"></div>
+</div>
+
+<script src="closet-data.js"></script>
+<script>
+(function(){
+  var CATEGORIES = ["トップス","ボトムス","ワンピース","アウター","シューズ","バッグ","小物","アクセサリー"];
+  var SEASONS = ["すべて","春","夏","秋","冬","通年"];
+  var items = (typeof CLOSET_ITEMS !== "undefined" && Array.isArray(CLOSET_ITEMS)) ? CLOSET_ITEMS : [];
+  var season = "すべて";
+
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function yen(n){ return "¥" + Number(n).toLocaleString("ja-JP"); }
+  function visible(it){
+    if (season === "すべて") return true;
+    var ss = it.seasons || [];
+    return ss.indexOf(season) >= 0 || ss.indexOf("通年") >= 0;
+  }
+
+  function renderStats(){
+    var el = document.getElementById("stats");
+    var total = items.length;
+    var sum = 0, hasPrice = false;
+    items.forEach(function(it){ if (typeof it.price === "number"){ sum += it.price; hasPrice = true; } });
+    var html = '<div class="stat"><div class="v">' + total + '<small> 点</small></div><div class="label">アイテム</div></div>';
+    if (hasPrice) html += '<div class="stat"><div class="v">' + yen(sum) + '</div><div class="label">合計</div></div>';
+    el.innerHTML = html;
+  }
+
+  function renderSeasons(){
+    var el = document.getElementById("seasons");
+    el.innerHTML = "";
+    SEASONS.forEach(function(s){
+      var b = document.createElement("button");
+      b.type = "button"; b.textContent = s;
+      if (s === season) b.className = "active";
+      b.setAttribute("aria-pressed", s === season ? "true" : "false");
+      b.addEventListener("click", function(){ season = s; render(); });
+      el.appendChild(b);
+    });
+  }
+
+  function itemHtml(it){
+    var inner = "";
+    inner += '<div class="ph">' + (it.image
+      ? '<img src="' + esc(it.image) + '" alt="' + esc(it.name) + '" loading="lazy">'
+      : '<div class="noimg">' + esc(it.name) + '</div>') + '</div>';
+    inner += '<div class="name">' + esc(it.name) + '</div>';
+    if (it.brand) inner += '<div class="brand">' + esc(it.brand) + '</div>';
+    if (typeof it.price === "number") inner += '<div class="price">' + yen(it.price) + '</div>';
+    var tipMeta = [it.brand, (typeof it.price === "number" ? yen(it.price) : ""), it.color,
+      (it.seasons || []).join("・")].filter(Boolean).join(" / ");
+    var tip = '<div class="tip"><div class="t-name">' + esc(it.name) + '</div>' +
+      (tipMeta ? '<div class="t-meta">' + esc(tipMeta) + '</div>' : "") +
+      (it.status ? '<span class="badge">' + esc(it.status) + '</span>' : "") + '</div>';
+    var body = it.notionUrl
+      ? '<a href="' + esc(it.notionUrl) + '" target="_blank" rel="noopener">' + inner + '</a>'
+      : inner;
+    return '<div class="item">' + tip + body + '</div>';
+  }
+
+  function renderBody(){
+    var el = document.getElementById("body");
+    if (!items.length){
+      el.innerHTML = '<div class="all-empty">' +
+        '<div class="big">まだ何もかかっていないクローゼット。</div>' +
+        '<div class="sub">買ったものの商品ページのリンクを送ると、ここに少しずつ増えていくよ。</div></div>';
+      return;
+    }
+    var html = "";
+    CATEGORIES.forEach(function(cat){
+      var list = items.filter(function(it){ return it.category === cat && visible(it); });
+      var all = items.filter(function(it){ return it.category === cat; });
+      if (!all.length) return;
+      html += '<section class="cat"><div class="cat-head"><h2>' + esc(cat) + '</h2>' +
+        '<span class="count">' + list.length + '点</span></div>';
+      html += list.length
+        ? '<div class="rail">' + list.map(itemHtml).join("") + '</div>'
+        : '<div class="cat-empty empty">この季節のものは、まだない。</div>';
+      html += '</section>';
+    });
+    var other = items.filter(function(it){ return CATEGORIES.indexOf(it.category) < 0 && visible(it); });
+    if (other.length){
+      html += '<section class="cat"><div class="cat-head"><h2>その他</h2>' +
+        '<span class="count">' + other.length + '点</span></div>' +
+        '<div class="rail">' + other.map(itemHtml).join("") + '</div></section>';
+    }
+    el.innerHTML = html;
+  }
+
+  function render(){ renderStats(); renderSeasons(); renderBody(); }
+  render();
+})();
+</script>
+</body>
+</html>
