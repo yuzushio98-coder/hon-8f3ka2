@@ -29,6 +29,12 @@
     font-family:var(--sans);font-size:11px;padding:5px 12px;border-radius:999px;cursor:pointer;line-height:1.4}
   .seasons button:hover{color:var(--ink);border-color:var(--line)}
   .seasons button.active{background:var(--ink);border-color:var(--ink);color:#fff}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;align-items:center}
+  .filters input[type=search],.filters select{appearance:none;border:1px solid var(--line-soft);background:#fff;color:var(--ink);
+    font-family:var(--sans);font-size:11.5px;padding:6px 12px;border-radius:999px;line-height:1.4;outline:none}
+  .filters input[type=search]{min-width:190px}
+  .filters input[type=search]:focus,.filters select:focus{border-color:var(--line)}
+  .filters .hit{font-size:11px;color:var(--soft)}
 
   section.cat{margin-top:44px}
   .cat-head{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:8px}
@@ -69,6 +75,12 @@
     <div class="stats" id="stats"></div>
     <div class="seasons" id="seasons" aria-label="季節フィルタ"></div>
   </div>
+  <div class="filters">
+    <input type="search" id="q" placeholder="検索（名前・ブランド・色・サイズ）" aria-label="キーワード検索">
+    <select id="colorSel" aria-label="色フィルタ"></select>
+    <select id="sizeSel" aria-label="サイズフィルタ"></select>
+    <span class="hit" id="hit"></span>
+  </div>
   <div id="body"></div>
 </div>
 
@@ -79,14 +91,38 @@
   var SEASONS = ["すべて","春","夏","秋","冬","通年"];
   var items = (typeof CLOSET_ITEMS !== "undefined" && Array.isArray(CLOSET_ITEMS)) ? CLOSET_ITEMS : [];
   var season = "すべて";
+  var query = "", colorFilter = "", sizeFilter = "";
 
   function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
   function yen(n){ return "¥" + Number(n).toLocaleString("ja-JP"); }
   function visible(it){
-    if (season === "すべて") return true;
-    var ss = it.seasons || [];
-    return ss.indexOf(season) >= 0 || ss.indexOf("通年") >= 0;
+    if (season !== "すべて"){
+      var ss = it.seasons || [];
+      if (ss.indexOf(season) < 0 && ss.indexOf("通年") < 0) return false;
+    }
+    if (colorFilter && it.color !== colorFilter) return false;
+    if (sizeFilter && it.size !== sizeFilter) return false;
+    if (query){
+      var hay = [it.name, it.brand, it.color, it.size, it.category].filter(Boolean).join(" ").toLowerCase();
+      var terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+      for (var i = 0; i < terms.length; i++) if (hay.indexOf(terms[i]) < 0) return false;
+    }
+    return true;
+  }
+  function uniq(key){
+    var seen = {}, out = [];
+    items.forEach(function(it){ var v = it[key]; if (v && !seen[v]){ seen[v] = 1; out.push(v); } });
+    return out.sort();
+  }
+  function renderFilters(){
+    var cs = document.getElementById("colorSel"), zs = document.getElementById("sizeSel");
+    cs.innerHTML = '<option value="">色：すべて</option>' + uniq("color").map(function(c){
+      return '<option value="' + esc(c) + '"' + (c === colorFilter ? " selected" : "") + '>' + esc(c) + '</option>'; }).join("");
+    zs.innerHTML = '<option value="">サイズ：すべて</option>' + uniq("size").map(function(z){
+      return '<option value="' + esc(z) + '"' + (z === sizeFilter ? " selected" : "") + '>' + esc(z) + '</option>'; }).join("");
+    var n = items.filter(visible).length;
+    document.getElementById("hit").textContent = items.length ? (n + " / " + items.length + "点") : "";
   }
 
   function renderStats(){
@@ -121,7 +157,7 @@
     if (it.brand) inner += '<div class="brand">' + esc(it.brand) + '</div>';
     if (typeof it.price === "number") inner += '<div class="price">' + yen(it.price) + '</div>';
     var tipMeta = [it.brand, (typeof it.price === "number" ? yen(it.price) : ""), it.color,
-      (it.seasons || []).join("・")].filter(Boolean).join(" / ");
+      it.size ? ("サイズ " + it.size) : "", (it.seasons || []).join("・")].filter(Boolean).join(" / ");
     var tip = '<div class="tip"><div class="t-name">' + esc(it.name) + '</div>' +
       (tipMeta ? '<div class="t-meta">' + esc(tipMeta) + '</div>' : "") +
       (it.status ? '<span class="badge">' + esc(it.status) + '</span>' : "") + '</div>';
@@ -148,7 +184,7 @@
         '<span class="count">' + list.length + '点</span></div>';
       html += list.length
         ? '<div class="rail">' + list.map(itemHtml).join("") + '</div>'
-        : '<div class="cat-empty empty">この季節のものは、まだない。</div>';
+        : '<div class="cat-empty empty">条件に合うものは、まだない。</div>';
       html += '</section>';
     });
     var other = items.filter(function(it){ return CATEGORIES.indexOf(it.category) < 0 && visible(it); });
@@ -160,7 +196,10 @@
     el.innerHTML = html;
   }
 
-  function render(){ renderStats(); renderSeasons(); renderBody(); }
+  function render(){ renderStats(); renderSeasons(); renderFilters(); renderBody(); }
+  document.getElementById("q").addEventListener("input", function(e){ query = e.target.value.trim(); renderFilters(); renderBody(); });
+  document.getElementById("colorSel").addEventListener("change", function(e){ colorFilter = e.target.value; renderFilters(); renderBody(); });
+  document.getElementById("sizeSel").addEventListener("change", function(e){ sizeFilter = e.target.value; renderFilters(); renderBody(); });
   render();
 })();
 </script>
