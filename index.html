@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>人生の本棚</title>
+    <style>
+      :root{
+        --bg:#ffffff;
+        --ink:#1c1a17;
+        --ink-soft:#5c564d;
+        --line:#23201c;
+        --line-soft:#e7e2d9;
+        --gold:#b3924c;
+        --card-border:#e3ded2;
+        --shadow:0 10px 28px rgba(28,26,23,.16), 0 2px 6px rgba(28,26,23,.10);
+      }
+      *{ box-sizing:border-box; }
+      html,body{ margin:0; padding:0; }
+      body{
+        background:var(--bg);
+        color:var(--ink);
+        font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic",Meiryo,system-ui,sans-serif;
+        -webkit-font-smoothing:antialiased;
+      }
+      /* Notion埋め込み用: 余白は最小限 */
+      .widget{
+        max-width:920px;
+        margin:0 auto;
+        padding:14px 16px 10px;
+      }
+      h1.title{
+        font-family:"Avenir Next","Helvetica Neue",Helvetica,Arial,sans-serif;
+        font-size:clamp(22px,4.5vw,30px);
+        font-weight:700;
+        letter-spacing:.01em;
+        margin:2px 0 4px;
+        color:var(--ink);
+      }
+      .rule{
+        height:1px;
+        background:var(--line-soft);
+        margin:8px 0 0;
+      }
+      section.year{ margin-top:18px; }
+      .year-head{
+        display:flex;
+        align-items:baseline;
+        gap:10px;
+        margin:0 0 2px;
+      }
+      .year-num{
+        font-family:"Avenir Next","Helvetica Neue",Helvetica,Arial,sans-serif;
+        font-size:20px;
+        font-weight:700;
+        letter-spacing:.02em;
+      }
+      .year-status{
+        font-size:11.5px;
+        color:var(--ink-soft);
+      }
+      /* 棚 */
+      .shelf{
+        display:flex;
+        align-items:flex-end;
+        flex-wrap:wrap;
+        gap:2px;
+        padding:10px 2px 0;
+        border-bottom:2px solid var(--line);
+        min-height:120px;
+      }
+      .shelf-empty{
+        font-size:12.5px;
+        color:var(--ink-soft);
+        padding:26px 4px 14px;
+      }
+      /* 本（背表紙） */
+      .book{
+        position:relative;
+        flex:0 0 auto;
+      }
+      .spine{
+        appearance:none;
+        border:0;
+        cursor:pointer;
+        display:flex;
+        flex-direction:column;
+        align-items:center;
+        justify-content:flex-start;
+        gap:7px;
+        padding:12px 2px 10px;
+        border-radius:2px 2px 0 0;
+        box-shadow:inset -2px 0 3px rgba(0,0,0,.14), inset 2px 0 2px rgba(255,255,255,.35), inset 0 -3px 4px rgba(0,0,0,.10);
+        transition:transform .18s ease, box-shadow .18s ease;
+        min-width:38px;
+        min-height:44px;
+      }
+      .spine:hover, .spine:focus-visible, .book.active .spine{
+        transform:translateY(-7px);
+        box-shadow:inset -2px 0 3px rgba(0,0,0,.14), inset 2px 0 2px rgba(255,255,255,.35), 0 8px 14px rgba(28,26,23,.18);
+        outline:none;
+      }
+      .spine:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+      .spine .band{
+        display:block;
+        width:62%;
+        height:2px;
+        border-radius:1px;
+        opacity:.85;
+        flex:0 0 auto;
+      }
+      .spine .spine-title{
+        writing-mode:vertical-rl;
+        text-orientation:mixed;
+        font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",serif;
+        font-weight:600;
+        font-size:11.5px;
+        letter-spacing:.05em;
+        line-height:1.4;
+        /* 長いタイトルは背表紙の中で2列に折り返して全文表示する */
+        max-height:122px;
+        overflow:hidden;
+      }
+      .spine .spine-author{
+        writing-mode:vertical-rl;
+        font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",serif;
+        font-size:9.5px;
+        letter-spacing:.08em;
+        opacity:.75;
+        white-space:nowrap;
+        overflow:hidden;
+        max-height:60px;
+      }
+      /* ポップアップ（表紙カード） */
+      .popup{
+        position:absolute;
+        left:calc(100% + 12px);
+        top:50%;
+        transform:translateY(-50%) translateX(-5px);
+        width:264px;
+        background:#fff;
+        border:1px solid var(--card-border);
+        border-radius:8px;
+        box-shadow:var(--shadow);
+        padding:12px;
+        display:flex;
+        gap:12px;
+        opacity:0;
+        visibility:hidden;
+        pointer-events:none;
+        transition:opacity .16s ease, transform .16s ease, visibility .16s;
+        z-index:30;
+        text-align:left;
+      }
+      .book:hover .popup,
+      .book:focus-within .popup,
+      .book.active .popup{
+        opacity:1;
+        visibility:visible;
+        pointer-events:auto;
+        transform:translateY(-50%) translateX(0);
+      }
+      .popup img.cover{
+        width:76px;
+        height:110px;
+        object-fit:cover;
+        border-radius:2px;
+        border:1px solid var(--line-soft);
+        flex:0 0 auto;
+        background:#f6f2e9;
+      }
+      .popup .meta{ min-width:0; flex:1 1 auto; }
+      .popup .p-title{
+        font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",serif;
+        font-size:13.5px;
+        font-weight:700;
+        line-height:1.5;
+        margin:0 0 4px;
+      }
+      .popup .p-author{
+        font-size:12px;
+        color:var(--ink-soft);
+        margin:0 0 7px;
+      }
+      .popup dl{
+        margin:0;
+        display:grid;
+        grid-template-columns:auto 1fr;
+        gap:3px 8px;
+        font-size:11.5px;
+        line-height:1.5;
+      }
+      .popup dt{ color:var(--ink-soft); white-space:nowrap; }
+      .popup dd{ margin:0; }
+      .badge{
+        display:inline-block;
+        font-size:10.5px;
+        font-weight:700;
+        letter-spacing:.04em;
+        padding:2px 7px;
+        border-radius:999px;
+        background:#fdf3d7;
+        color:#7a5c14;
+        border:1px solid #ecd9a0;
+      }
+      .badge.done{ background:#e6f2e4; color:#2e5d2a; border-color:#bfd9ba; }
+      .badge.want{ background:#eef1f6; color:#3c4d68; border-color:#ccd6e4; }
+      .stars{ color:var(--gold); letter-spacing:.08em; font-size:12px; }
+      .stars .off{ color:#d8d2c4; }
+      .stars-none{ color:var(--ink-soft); font-size:11px; }
+      /* 棚の下: 冊数と達成率 */
+      .shelf-meta{
+        display:flex;
+        align-items:center;
+        gap:12px;
+        flex-wrap:wrap;
+        margin-top:9px;
+      }
+      .count{
+        font-size:14px;
+        color:var(--ink);
+      }
+      .count strong{
+        font-family:"Avenir Next","Helvetica Neue",Helvetica,Arial,sans-serif;
+        font-size:17px;
+        font-weight:700;
+      }
+      .count .sub{ color:var(--ink-soft); font-size:12px; }
+      .progress{
+        flex:1 1 120px;
+        max-width:260px;
+        height:4px;
+        border-radius:2px;
+        background:var(--line-soft);
+        overflow:hidden;
+      }
+      .progress > i{
+        display:block;
+        height:100%;
+        background:var(--gold);
+        border-radius:2px;
+      }
+      .breakdown{
+        font-size:11.5px;
+        color:var(--ink-soft);
+      }
+      /* スマホ: ポップアップは下部シート風に */
+      @media (max-width:600px){
+        .widget{ padding:10px 10px 8px; }
+        .popup{
+          position:fixed;
+          left:10px;
+          right:10px;
+          bottom:10px;
+          top:auto;
+          width:auto;
+          transform:translateY(8px);
+        }
+        .book:hover .popup,
+        .book:focus-within .popup,
+        .book.active .popup{ transform:translateY(0); }
+        .popup img.cover{ width:64px; height:93px; }
+      }
+      @media (prefers-reduced-motion: reduce){
+        .spine, .popup{ transition:none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="widget" id="widget">
+      <h1 class="title">shelf of years</h1>
+      <div class="rule"></div>
+      <div id="shelves"></div>
+    </main>
+
+    <script>
+      /* ============================================================
+         読書データ（本が増えたら、ここを差し替えて再公開する）
+         year      : 読んだ年（棚の年）
+         status    : "読了" / "読んでる" / "読みたい"
+         finishedAt: 読了日 "2026-02-03"（読了のときだけ）
+         rating    : 星評価 1〜5（未評価は null）
+         spine     : 背表紙の色 bg / 文字色 fg / 帯色 accent / 幅 w / 高さ h
+         ============================================================ */
+      var YEARLY_GOAL = 60;
+
+      var BOOKS = [
+        {
+          title: "仕事と人生で削っていいこと、いけないこと",
+          author: "秋田道夫",
+          year: 2026,
+          status: "読んでる",
+          finishedAt: null,
+          rating: null,
+          cover: "data:image/jpeg;base64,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",
+          spine: { bg: "#f3ecdc", fg: "#2b2620", accent: "#b3924c", w: 56, h: 212 }
+        }
+      ];
+
+      var PALETTE = [
+        { bg: "#c8402f", fg: "#ffffff", accent: "#f2c14e" },
+        { bg: "#2456a6", fg: "#ffffff", accent: "#ffffff" },
+        { bg: "#2e7d5b", fg: "#ffffff", accent: "#f2e6c9" },
+        { bg: "#e8a13a", fg: "#33241a", accent: "#7a3b1e" },
+        { bg: "#5b4a8a", fg: "#ffffff", accent: "#e8c9e8" },
+        { bg: "#1f8a8c", fg: "#ffffff", accent: "#ffe9a8" },
+        { bg: "#e56b9f", fg: "#ffffff", accent: "#5c2340" },
+        { bg: "#333a45", fg: "#f5f1e6", accent: "#c9a86a" }
+      ];
+
+      function esc(s){
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      function fmtDate(iso){
+        if(!iso) return null;
+        var p = iso.split("-");
+        if(p.length !== 3) return iso;
+        return Number(p[0]) + "年" + Number(p[1]) + "月" + Number(p[2]) + "日";
+      }
+      function starsHTML(rating){
+        if(rating == null) return '<span class="stars-none">未評価</span>';
+        var out = '<span class="stars" aria-label="星' + rating + '">';
+        for(var i = 1; i <= 5; i++){
+          out += i <= rating ? "★" : '<span class="off">★</span>';
+        }
+        return out + "</span>";
+      }
+      function badgeClass(status){
+        if(status === "読了") return "badge done";
+        if(status === "読みたい") return "badge want";
+        return "badge";
+      }
+
+      function render(){
+        var byYear = {};
+        BOOKS.forEach(function(b){
+          (byYear[b.year] = byYear[b.year] || []).push(b);
+        });
+        var years = Object.keys(byYear).map(Number).sort(function(a,b){ return b - a; });
+        // 今年の棚は本がなくても出す
+        var thisYear = new Date().getFullYear();
+        if(!byYear[thisYear]){ byYear[thisYear] = []; if(years.indexOf(thisYear) === -1) years.unshift(thisYear); years.sort(function(a,b){ return b - a; }); }
+
+        var root = document.getElementById("shelves");
+        root.innerHTML = "";
+
+        years.forEach(function(year, yi){
+          var books = byYear[year] || [];
+          var count = books.length;
+          var pct = Math.min(100, Math.round(count / YEARLY_GOAL * 100));
+          var done = books.filter(function(b){ return b.status === "読了"; }).length;
+          var reading = books.filter(function(b){ return b.status === "読んでる"; }).length;
+
+          var section = document.createElement("section");
+          section.className = "year";
+          section.setAttribute("aria-label", year + "年の本棚");
+
+          var head = document.createElement("div");
+          head.className = "year-head";
+          head.innerHTML = '<span class="year-num">' + year + '</span>' +
+            (year === thisYear ? '<span class="year-status">今年の棚</span>' : '');
+          section.appendChild(head);
+
+          var shelf = document.createElement("div");
+          shelf.className = "shelf";
+
+          if(books.length === 0){
+            var empty = document.createElement("div");
+            empty.className = "shelf-empty";
+            empty.textContent = "まだ本がありません";
+            shelf.appendChild(empty);
+          }
+
+          books.forEach(function(b, i){
+            var sp = b.spine || PALETTE[(yi * 3 + i) % PALETTE.length];
+            var w = sp.w || 40;
+            var h = sp.h || 176;
+
+            var wrap = document.createElement("div");
+            wrap.className = "book";
+
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "spine";
+            btn.style.width = w + "px";
+            btn.style.height = h + "px";
+            btn.style.background = sp.bg;
+            btn.style.color = sp.fg;
+            btn.setAttribute("aria-label", b.title + "（" + b.author + "）の詳細");
+            btn.innerHTML =
+              '<span class="band" style="background:' + esc(sp.accent) + '"></span>' +
+              '<span class="spine-title">' + esc(b.title) + '</span>' +
+              '<span class="spine-author">' + esc(b.author) + '</span>';
+
+            var pop = document.createElement("div");
+            pop.className = "popup";
+            pop.setAttribute("role", "dialog");
+            pop.setAttribute("aria-label", b.title + "の詳細");
+            var dateRow = b.status === "読了" && b.finishedAt
+              ? '<dt>読了日</dt><dd>' + esc(fmtDate(b.finishedAt)) + '</dd>'
+              : '';
+            pop.innerHTML =
+              '<img class="cover" src="' + esc(b.cover) + '" alt="『' + esc(b.title) + '』の表紙">' +
+              '<div class="meta">' +
+                '<p class="p-title">『' + esc(b.title) + '』</p>' +
+                '<p class="p-author">' + esc(b.author) + '</p>' +
+                '<dl>' +
+                  '<dt>状態</dt><dd><span class="' + badgeClass(b.status) + '">' + esc(b.status) + '</span></dd>' +
+                  dateRow +
+                  '<dt>評価</dt><dd>' + starsHTML(b.rating) + '</dd>' +
+                '</dl>' +
+              '</div>';
+
+            btn.addEventListener("click", function(ev){
+              ev.stopPropagation();
+              var wasActive = wrap.classList.contains("active");
+              document.querySelectorAll(".book.active").forEach(function(el){ el.classList.remove("active"); });
+              if(!wasActive) wrap.classList.add("active");
+            });
+
+            wrap.appendChild(btn);
+            wrap.appendChild(pop);
+            shelf.appendChild(wrap);
+          });
+
+          section.appendChild(shelf);
+
+          var meta = document.createElement("div");
+          meta.className = "shelf-meta";
+          var breakdown = [];
+          if(done) breakdown.push("読了 " + done + "冊");
+          if(reading) breakdown.push("読んでる " + reading + "冊");
+          meta.innerHTML =
+            '<span class="count"><strong>' + count + '</strong>冊 <span class="sub">（目標' + YEARLY_GOAL + '冊・' + pct + '%）</span></span>' +
+            '<span class="progress" aria-hidden="true"><i style="width:' + pct + '%"></i></span>' +
+            (breakdown.length ? '<span class="breakdown">' + esc(breakdown.join(" ／ ")) + '</span>' : '');
+          section.appendChild(meta);
+
+          root.appendChild(section);
+        });
+      }
+
+      document.addEventListener("click", function(){
+        document.querySelectorAll(".book.active").forEach(function(el){ el.classList.remove("active"); });
+      });
+      document.addEventListener("keydown", function(e){
+        if(e.key === "Escape"){
+          document.querySelectorAll(".book.active").forEach(function(el){ el.classList.remove("active"); });
+        }
+      });
+
+      render();
+    </script>
+  </body>
+</html>
